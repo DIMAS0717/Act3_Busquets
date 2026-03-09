@@ -1,0 +1,52 @@
+services:
+  app:
+    build: .
+    container_name: Ejercicio3_app
+    restart: unless-stopped
+    ports:
+      - "8003:80"
+    volumes:
+      - ./app/public:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - default
+
+  db:
+    image: mysql:8.0
+    container_name: Ejercicio3_db
+    restart: unless-stopped
+    ports:
+      - "3310:3306"
+    environment:
+      MYSQL_DATABASE: Ejercicio3_db
+      MYSQL_USER: Ejercicio3_user
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - default
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: Ejercicio3_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    depends_on:
+      - db
+    networks:
+      - default
+
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  db_data:
